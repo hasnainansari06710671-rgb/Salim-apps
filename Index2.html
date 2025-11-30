@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 नियॉन कैलेंडर</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* गहरा डार्क मोड बैकग्राउंड */
+            color: #e5e7eb; /* हल्का टेक्स्ट */
+        }
+        /* नियॉन ग्लो इफ़ेक्ट */
+        .neon-text {
+            color: #fff;
+            text-shadow:
+                0 0 7px #0f62fe,  /* हल्का नीला ग्लो */
+                0 0 10px #0f62fe,
+                0 0 21px #0f62fe,
+                0 0 42px #ff007f, /* गुलाबी/लाल ग्लो */
+                0 0 82px #ff007f;
+        }
+        .neon-heading {
+            text-shadow: 0 0 5px #ffeb3b, 0 0 10px #ffeb3b; /* पीला ग्लो */
+        }
+        .neon-card-highlight {
+            border: 2px solid #ff007f;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.7);
+            background-color: #1a0813;
+        }
+        .calendar-day-header {
+            background-color: #2c3e50;
+        }
+        .calendar-date-cell {
+            min-height: 100px; /* मोबाइल पर बेहतर टच टारगेट */
+        }
+    </style>
+</head>
+<body class="p-2 sm:p-6 md:p-10">
+
+    <div id="app" class="max-w-6xl mx-auto">
+        
+        <!-- TOP HEADER - SALIMZ -->
+        <header class="text-center mb-10 p-4 border-b-4 border-gray-800">
+            <h1 class="text-6xl sm:text-7xl font-extrabold tracking-widest uppercase neon-text">Salimz</h1>
+            <p class="text-sm text-blue-400 mt-2">✨ 2026 त्यौहार और दिवस कैलेंडर ✨</p>
+        </header>
+
+        <!-- मंथ फ़िल्टर -->
+        <div class="mb-8 p-6 bg-gray-800 rounded-xl shadow-2xl">
+            <label for="month-filter" class="text-lg font-bold block mb-3 neon-heading text-yellow-300">📅 महीना चुनें:</label>
+            <select id="month-filter" class="w-full p-3 border-none rounded-lg bg-gray-700 text-white text-xl appearance-none cursor-pointer focus:ring-4 focus:ring-blue-500 transition duration-300">
+                <!-- महीने यहाँ JavaScript से लोड होंगे -->
+            </select>
+        </div>
+
+        <!-- कैलेंडर ग्रिड कंटेनर -->
+        <div id="calendar-container" class="bg-gray-900 p-4 rounded-xl shadow-2xl">
+            <h2 id="current-month-title" class="text-3xl font-bold mb-6 text-center neon-heading text-yellow-300"></h2>
+            
+            <!-- डे हेडर (सप्ताह के दिन) -->
+            <div class="grid grid-cols-7 gap-1 sm:gap-4 mb-4 text-center text-sm sm:text-base font-semibold uppercase">
+                <div class="calendar-day-header p-2 rounded-lg text-red-400">रवि</div>
+                <div class="calendar-day-header p-2 rounded-lg text-blue-400">सोम</div>
+                <div class="calendar-day-header p-2 rounded-lg text-blue-400">मंगल</div>
+                <div class="calendar-day-header p-2 rounded-lg text-blue-400">बुध</div>
+                <div class="calendar-day-header p-2 rounded-lg text-blue-400">गुरु</div>
+                <div class="calendar-day-header p-2 rounded-lg text-blue-400">शुक्र</div>
+                <div class="calendar-day-header p-2 rounded-lg text-red-400">शनि</div>
+            </div>
+
+            <!-- कैलेंडर ग्रिड -->
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-4">
+                <!-- कैलेंडर सेल यहाँ JS से लोड होंगे -->
+            </div>
+        </div>
+
+        <!-- कोई परिणाम नहीं मिलने पर मैसेज -->
+        <div id="no-results" class="hidden mt-8 bg-pink-900 border-l-4 border-pink-500 text-pink-300 p-4 rounded-lg neon-card-highlight" role="alert">
+            <p class="font-bold text-lg">क्षमा करें!</p>
+            <p>इस महीने के लिए कोई कैलेंडर डेटा उपलब्ध नहीं है।</p>
+        </div>
+    </div>
+
+    <script>
+        // 2026 के त्यौहारों और दिवसों का डेटा
+        // ध्यान दें: तिथियाँ 2026 के पंचांग के अनुसार हैं।
+        const calendarData = [
+            // जनवरी (Jan 1, 2026: गुरुवार) - 31 दिन
+            { month: "जनवरी", date: "4", name: "विश्व ब्रेल दिवस", type: "दिवस", highlight: false },
+            { month: "जनवरी", date: "12", name: "राष्ट्रीय युवा दिवस", type: "दिवस", highlight: false },
+            { month: "जनवरी", date: "13", name: "लोहड़ी", type: "त्यौहार", highlight: true },
+            { month: "जनवरी", date: "14", name: "मकर संक्रांति / पोंगल", type: "त्यौहार", highlight: true },
+            { month: "जनवरी", date: "23", name: "बसंत पंचमी (सरस्वती पूजा)", type: "त्यौहार", highlight: true },
+            { month: "जनवरी", date: "25", name: "राष्ट्रीय मतदाता दिवस / पर्यटन दिवस", type: "दिवस", highlight: false },
+            { month: "जनवरी", date: "26", name: "गणतंत्र दिवस", type: "राष्ट्रीय", highlight: true },
+            { month: "जनवरी", date: "30", name: "शहीद दिवस", type: "दिवस", highlight: false },
+
+            // फरवरी (Feb 1, 2026: रविवार) - 28 दिन
+            { month: "फरवरी", date: "4", name: "विश्व कैंसर दिवस", type: "दिवस", highlight: false },
+            { month: "फरवरी", date: "15", name: "महा शिवरात्रि", type: "त्यौहार", highlight: true },
+            { month: "फरवरी", date: "21", name: "अंतर्राष्ट्रीय मातृभाषा दिवस", type: "दिवस", highlight: false },
+            { month: "फरवरी", date: "28", name: "राष्ट्रीय विज्ञान दिवस", type: "दिवस", highlight: false },
+
+            // मार्च (Mar 1, 2026: रविवार) - 31 दिन
+            { month: "मार्च", date: "2", name: "होलिका दहन", type: "त्यौहार", highlight: true },
+            { month: "मार्च", date: "3", name: "होली (धुलेंडी)", type: "त्यौहार", highlight: true },
+            { month: "मार्च", date: "8", name: "अंतर्राष्ट्रीय महिला दिवस", type: "दिवस", highlight: false },
+            { month: "मार्च", date: "19", name: "चैत्र नवरात्रि प्रारंभ (गुड़ी पड़वा/उगादी)", type: "त्यौहार", highlight: true },
+            { month: "मार्च", date: "22", name: "विश्व जल दिवस", type: "दिवस", highlight: false },
+            { month: "मार्च", date: "23", name: "शहीद दिवस", type: "दिवस", highlight: false },
+            { month: "मार्च", date: "26", name: "राम नवमी", type: "त्यौहार", highlight: true },
+
+            // अप्रैल (Apr 1, 2026: बुधवार) - 30 दिन
+            { month: "अप्रैल", date: "2", name: "हनुमान जयंती", type: "त्यौहार", highlight: true },
+            { month: "अप्रैल", date: "7", name: "विश्व स्वास्थ्य दिवस", type: "दिवस", highlight: false },
+            { month: "अप्रैल", date: "14", name: "अम्बेडकर जयंती / वैशाखी", type: "दिवस", highlight: true },
+            { month: "अप्रैल", date: "19", name: "अक्षय तृतीया", type: "त्यौहार", highlight: true },
+            { month: "अप्रैल", date: "22", name: "पृथ्वी दिवस", type: "दिवस", highlight: false },
+
+            // मई (May 1, 2026: शुक्रवार) - 31 दिन
+            { month: "मई", date: "1", name: "अंतर्राष्ट्रीय श्रमिक दिवस", type: "दिवस", highlight: false },
+            { month: "मई", date: "8", name: "विश्व रेड क्रॉस दिवस", type: "दिवस", highlight: false },
+            { month: "मई", date: "16", name: "वट सावित्री व्रत", type: "त्यौहार", highlight: true },
+            { month: "मई", date: "31", name: "विश्व तम्बाकू निषेध दिवस", type: "दिवस", highlight: false },
+
+            // जून (Jun 1, 2026: सोमवार) - 30 दिन
+            { month: "जून", date: "5", name: "विश्व पर्यावरण दिवस", type: "दिवस", highlight: false },
+            { month: "जून", date: "21", name: "अंतर्राष्ट्रीय योग दिवस", type: "दिवस", highlight: true },
+            { month: "जून", date: "25", name: "निर्जला एकादशी", type: "त्यौहार", highlight: true },
+            { month: "जून", date: "29", name: "राष्ट्रीय सांख्यिकी दिवस", type: "दिवस", highlight: false },
+
+            // जुलाई (Jul 1, 2026: बुधवार) - 31 दिन
+            { month: "जुलाई", date: "1", name: "राष्ट्रीय चिकित्सक दिवस", type: "दिवस", highlight: false },
+            { month: "जुलाई", date: "11", name: "विश्व जनसंख्या दिवस", type: "दिवस", highlight: false },
+            { month: "जुलाई", date: "17", name: "श्री जगन्नाथ रथ यात्रा", type: "त्यौहार", highlight: true },
+            { month: "जुलाई", date: "25", name: "देवशयनी एकादशी", type: "त्यौहार", highlight: true },
+            { month: "जुलाई", date: "26", name: "कारगिल विजय दिवस", type: "दिवस", highlight: true },
+            { month: "जुलाई", date: "29", name: "गुरु पूर्णिमा", type: "त्यौहार", highlight: true },
+
+            // अगस्त (Aug 1, 2026: शनिवार) - 31 दिन
+            { month: "अगस्त", date: "12", name: "अंतर्राष्ट्रीय युवा दिवस", type: "दिवस", highlight: false },
+            { month: "अगस्त", date: "15", name: "स्वतंत्रता दिवस / हरियाली तीज", type: "राष्ट्रीय", highlight: true },
+            { month: "अगस्त", date: "17", name: "नाग पंचमी", type: "त्यौहार", highlight: true },
+            { month: "अगस्त", date: "28", name: "रक्षा बंधन", type: "त्यौहार", highlight: true },
+            { month: "अगस्त", date: "29", name: "राष्ट्रीय खेल दिवस", type: "दिवस", highlight: false },
+
+            // सितंबर (Sep 1, 2026: मंगलवार) - 30 दिन
+            { month: "सितंबर", date: "4", name: "कृष्ण जन्माष्टमी", type: "त्यौहार", highlight: true },
+            { month: "सितंबर", date: "5", name: "शिक्षक दिवस", type: "दिवस", highlight: false },
+            { month: "सितंबर", date: "14", name: "गणेश चतुर्थी / हरतालिका तीज", type: "त्यौहार", highlight: true },
+            { month: "सितंबर", date: "25", name: "अनंत चतुर्दशी", type: "त्यौहार", highlight: true },
+            { month: "सितंबर", date: "27", name: "विश्व पर्यटन दिवस", type: "दिवस", highlight: false },
+
+            // अक्टूबर (Oct 1, 2026: गुरुवार) - 31 दिन
+            { month: "अक्टूबर", date: "2", name: "गांधी जयंती / अंतर्राष्ट्रीय अहिंसा दिवस", type: "राष्ट्रीय", highlight: true },
+            { month: "अक्टूबर", date: "8", name: "भारतीय वायु सेना दिवस", type: "दिवस", highlight: false },
+            { month: "अक्टूबर", date: "11", name: "शारदीय नवरात्रि प्रारंभ", type: "त्यौहार", highlight: true },
+            { month: "अक्टूबर", date: "20", name: "दशहरा (विजयदशमी)", type: "त्यौहार", highlight: true },
+            { month: "अक्टूबर", date: "24", name: "संयुक्त राष्ट्र दिवस", type: "दिवस", highlight: false },
+            { month: "अक्टूबर", date: "29", name: "करवा चौथ", type: "त्यौहार", highlight: true },
+            { month: "अक्टूबर", date: "31", name: "राष्ट्रीय एकता दिवस", type: "दिवस", highlight: false },
+
+            // नवंबर (Nov 1, 2026: रविवार) - 30 दिन
+            { month: "नवंबर", date: "6", name: "धनतेरस", type: "त्यौहार", highlight: true },
+            { month: "नवंबर", date: "8", name: "दीपावली (लक्ष्मी पूजा)", type: "त्यौहार", highlight: true },
+            { month: "नवंबर", date: "9", name: "गोवर्धन पूजा", type: "त्यौहार", highlight: true },
+            { month: "नवंबर", date: "11", name: "भाई दूज", type: "त्यौहार", highlight: true },
+            { month: "नवंबर", date: "14", name: "बाल दिवस", type: "दिवस", highlight: false },
+            { month: "नवंबर", date: "24", name: "गुरु नानक जयंती", type: "त्यौहार", highlight: true },
+            { month: "नवंबर", date: "26", name: "संविधान दिवस", type: "दिवस", highlight: false },
+
+            // दिसंबर (Dec 1, 2026: मंगलवार) - 31 दिन
+            { month: "दिसंबर", date: "1", name: "विश्व एड्स दिवस", type: "दिवस", highlight: false },
+            { month: "दिसंबर", date: "4", name: "नौसेना दिवस", type: "दिवस", highlight: false },
+            { month: "दिसंबर", date: "10", name: "मानवाधिकार दिवस", type: "दिवस", highlight: false },
+            { month: "दिसंबर", date: "25", name: "सुशासन दिवस / क्रिसमस", type: "राष्ट्रीय", highlight: true },
+        ];
+        
+        // महीने की जानकारी (दिनों की संख्या और 1st day का इंडेक्स - 0=रवि, 1=सोम...)
+        const monthDetails = {
+            "जनवरी": { days: 31, startDayIndex: 4 }, // Jan 1, 2026: Thu (0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu)
+            "फरवरी": { days: 28, startDayIndex: 0 }, // Feb 1, 2026: Sun
+            "मार्च": { days: 31, startDayIndex: 0 }, // Mar 1, 2026: Sun
+            "अप्रैल": { days: 30, startDayIndex: 3 }, // Apr 1, 2026: Wed
+            "मई": { days: 31, startDayIndex: 5 }, // May 1, 2026: Fri
+            "जून": { days: 30, startDayIndex: 1 }, // Jun 1, 2026: Mon
+            "जुलाई": { days: 31, startDayIndex: 3 }, // Jul 1, 2026: Wed
+            "अगस्त": { days: 31, startDayIndex: 6 }, // Aug 1, 2026: Sat
+            "सितंबर": { days: 30, startDayIndex: 2 }, // Sep 1, 2026: Tue
+            "अक्टूबर": { days: 31, startDayIndex: 4 }, // Oct 1, 2026: Thu
+            "नवंबर": { days: 30, startDayIndex: 0 }, // Nov 1, 2026: Sun
+            "दिसंबर": { days: 31, startDayIndex: 2 }  // Dec 1, 2026: Tue
+        };
+
+
+        const monthFilter = document.getElementById('month-filter');
+        const calendarGrid = document.getElementById('calendar-grid');
+        const currentMonthTitle = document.getElementById('current-month-title');
+        const noResults = document.getElementById('no-results');
+        
+        // फ़ंक्शन: महीने के फ़िल्टर को पॉप्युलेट करें
+        function populateMonthFilter() {
+            Object.keys(monthDetails).forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month;
+                monthFilter.appendChild(option);
+            });
+            // डिफ़ॉल्ट रूप से वर्तमान महीने को सेट करें
+            monthFilter.value = 'जनवरी';
+        }
+
+        // फ़ंक्शन: कैलेंडर ग्रिड प्रदर्शित करें
+        function renderCalendar() {
+            const selectedMonth = monthFilter.value;
+            currentMonthTitle.textContent = `${selectedMonth} 2026`;
+            calendarGrid.innerHTML = '';
+            noResults.classList.add('hidden');
+
+            const details = monthDetails[selectedMonth];
+            if (!details) {
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            // 1. महीने के इवेंट्स को फ़िल्टर करें
+            const monthlyEvents = calendarData.filter(item => item.month === selectedMonth);
+            
+            // 2. इवेंट्स को तारीख के अनुसार मैप करें
+            const eventsByDate = {};
+            monthlyEvents.forEach(event => {
+                const date = parseInt(event.date);
+                if (!eventsByDate[date]) {
+                    eventsByDate[date] = [];
+                }
+                eventsByDate[date].push(event);
+            });
+            
+            // 3. कैलेंडर ग्रिड के लिए खाली (Padding) दिन जोड़ें
+            for (let i = 0; i < details.startDayIndex; i++) {
+                const blankCell = document.createElement('div');
+                blankCell.className = "p-2 sm:p-4 border border-gray-800 rounded-lg bg-gray-900";
+                calendarGrid.appendChild(blankCell);
+            }
+
+            // 4. कैलेंडर ग्रिड के लिए दिन जोड़ें
+            for (let day = 1; day <= details.days; day++) {
+                const dayEvents = eventsByDate[day] || [];
+                
+                let dayClasses = "calendar-date-cell p-2 sm:p-4 border border-gray-800 rounded-lg transition duration-300 hover:bg-gray-700 relative";
+                
+                let eventHtml = '';
+                dayEvents.forEach(event => {
+                    let eventColor, eventIcon;
+                    if (event.type === 'राष्ट्रीय') {
+                        eventColor = 'text-red-400';
+                        eventIcon = '⭐';
+                    } else if (event.type === 'त्यौहार') {
+                        eventColor = 'text-pink-400';
+                        eventIcon = '🪔';
+                        dayClasses += ' neon-card-highlight border-pink-700';
+                    } else {
+                        eventColor = 'text-teal-400';
+                        eventIcon = '🗓️';
+                    }
+                    
+                    eventHtml += `
+                        <p class="text-xs sm:text-sm font-semibold mt-1 p-1 rounded ${eventColor} bg-gray-900 shadow-md">
+                            ${eventIcon} ${event.name}
+                        </p>
+                    `;
+                });
+
+                const cellHtml = `
+                    <div class="${dayClasses}">
+                        <div class="text-xl sm:text-2xl font-extrabold mb-2 text-white">${day}</div>
+                        ${eventHtml}
+                    </div>
+                `;
+                calendarGrid.innerHTML += cellHtml;
+            }
+        }
+
+        // इवेंट लिसनर्स सेट करें
+        monthFilter.addEventListener('change', renderCalendar);
+
+        // प्रारंभिक लोड
+        window.onload = () => {
+            populateMonthFilter();
+            renderCalendar(); 
+        };
+    </script>
+</body>
+</html>
